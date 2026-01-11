@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Goal System</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f0f0f;
+    color: #eaeaea;
+    margin: 0;
+    padding: 20px;
+}
+h1 {
+    font-size: 22px;
+}
+section {
+    border: 1px solid #333;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+input, select, button {
+    background: #1c1c1c;
+    color: #eaeaea;
+    border: 1px solid #444;
+    padding: 6px;
+    margin: 4px 0;
+}
+button {
+    cursor: pointer;
+}
+.goal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #222;
+    padding: 6px 0;
+}
+.goal.done {
+    text-decoration: line-through;
+    color: #777;
+}
+.small {
+    font-size: 12px;
+    color: #999;
+}
+</style>
+</head>
+<body>
+
+<h1>Goal Control Panel</h1>
+
+<section>
+    <h2>Create Goal</h2>
+    <input id="goalText" placeholder="Goal description" style="width:100%">
+    <select id="goalType">
+        <option value="Daily">Daily</option>
+        <option value="Weekly">Weekly</option>
+        <option value="Monthly">Monthly</option>
+        <option value="Yearly">Yearly</option>
+    </select>
+    <button onclick="addGoal()">Add</button>
+</section>
+
+<section id="Daily">
+    <h2>Daily</h2>
+    <div class="list"></div>
+</section>
+
+<section id="Weekly">
+    <h2>Weekly</h2>
+    <div class="list"></div>
+</section>
+
+<section id="Monthly">
+    <h2>Monthly</h2>
+    <div class="list"></div>
+</section>
+
+<section id="Yearly">
+    <h2>Yearly</h2>
+    <div class="list"></div>
+</section>
+
+<script>
+let goals = JSON.parse(localStorage.getItem("goals") || "[]");
+
+function save() {
+    localStorage.setItem("goals", JSON.stringify(goals));
+}
+
+function addGoal() {
+    const text = document.getElementById("goalText").value.trim();
+    const type = document.getElementById("goalType").value;
+    if (!text) return;
+
+    goals.push({
+        id: Date.now(),
+        text,
+        type,
+        done: false,
+        created: new Date().toISOString()
+    });
+    document.getElementById("goalText").value = "";
+    save();
+    render();
+}
+
+function toggleGoal(id) {
+    goals = goals.map(g => g.id === id ? {...g, done: !g.done} : g);
+    save();
+    render();
+}
+
+function deleteGoal(id) {
+    goals = goals.filter(g => g.id !== id);
+    save();
+    render();
+}
+
+function render() {
+    ["Daily","Weekly","Monthly","Yearly"].forEach(type => {
+        const container = document.querySelector(`#${type} .list`);
+        container.innerHTML = "";
+        goals.filter(g => g.type === type).forEach(g => {
+            const div = document.createElement("div");
+            div.className = "goal" + (g.done ? " done" : "");
+            div.innerHTML = `
+                <span onclick="toggleGoal(${g.id})">${g.text}</span>
+                <span>
+                    <button onclick="toggleGoal(${g.id})">â</button>
+                    <button onclick="deleteGoal(${g.id})">â</button>
+                </span>
+            `;
+            container.appendChild(div);
+        });
+    });
+}
+
+render();
+</script>
+
+</body>
+</html>
